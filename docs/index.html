@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Investment Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'JetBrains Mono', monospace; }
+  body { background: #0d1117; color: #e6edf3; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; }
+  .muted { color: #8b949e; }
+  .green { color: #00ff41; }
+  .red { color: #ff4444; }
+  .amber { color: #ffaa00; }
+
+  .score-glow {
+    text-shadow: 0 0 20px currentColor, 0 0 40px currentColor;
+  }
+
+  @keyframes pulse-buy {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  .pulse-buy {
+    animation: pulse-buy 2s ease-in-out infinite;
+  }
+
+  .signal-badge {
+    padding: 4px 16px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+  .signal-BUY { background: rgba(0,255,65,0.15); color: #00ff41; border: 1px solid #00ff41; }
+  .signal-HOLD { background: rgba(255,170,0,0.15); color: #ffaa00; border: 1px solid #ffaa00; }
+  .signal-SELL { background: rgba(255,68,68,0.15); color: #ff4444; border: 1px solid #ff4444; }
+
+  .breakdown-table th { color: #8b949e; font-weight: 500; text-align: left; padding: 6px 12px; border-bottom: 1px solid #30363d; }
+  .breakdown-table td { padding: 6px 12px; border-bottom: 1px solid #21262d; }
+
+  .news-item { border-left: 2px solid #30363d; padding-left: 12px; margin-bottom: 8px; }
+  .news-item:hover { border-left-color: #00ff41; }
+
+  canvas { max-height: 200px; }
+</style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+<div class="max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="mb-8 text-center">
+    <h1 class="text-2xl md:text-3xl font-bold green score-glow mb-2">GAME INVESTMENT DASHBOARD</h1>
+    <p class="muted text-sm">Bloomberg Terminal Style &middot; Updated: 2026-02-08 11:28:54</p>
+    <p class="muted text-xs mt-1">Data from Steam Public APIs &middot; Scores are algorithmic estimates</p>
+  </div>
+
+  <!-- Game Cards -->
+  <div id="game-cards" class="space-y-8"></div>
+
+  <!-- Footer -->
+  <div class="mt-8 text-center muted text-xs">
+    <p>[MOCK] = Simulated data (Peak CCU, YouTube Buzz, Sparkline)</p>
+    <p>Revenue estimates use 30x Boxleiter multiplier</p>
+  </div>
+</div>
+
+<script>
+const GAME_DATA = /*__DATA_PLACEHOLDER__*/[
+  {
+    "app_id": 1903340,
+    "name": "Clair Obscur: Expedition 33",
+    "full_name": "Clair Obscur: Expedition 33",
+    "price_usd": 49.99,
+    "discount_percent": 0,
+    "price_formatted": "$49.99",
+    "developers": [
+      "Sandfall Interactive"
+    ],
+    "publishers": [
+      "Kepler Interactive"
+    ],
+    "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1903340/header.jpg",
+    "release_date": "Apr 24, 2025",
+    "total_positive": 120500,
+    "total_negative": 5500,
+    "total_reviews": 126000,
+    "review_score_desc": "Overwhelmingly Positive",
+    "reviews_14d": 4200,
+    "news_count_90d": 18,
+    "newest_news_age_days": 3,
+    "news_items": [
+      {
+        "title": "Clair Obscur: Expedition 33 \u2014 Patch 1.4.0 Live Now",
+        "date": 1770290934,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Thank You for 5 Million Players!",
+        "date": 1769858934,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Expedition 33 Wins Best RPG at The Game Awards",
+        "date": 1769254134,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Photo Mode Update \u2014 Capture Your Journey",
+        "date": 1768649334,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Patch 1.3.2 \u2014 Performance & Bug Fixes",
+        "date": 1767958134,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "New Game+ Mode Now Available",
+        "date": 1767266934,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Expedition 33 Soundtrack Available on Spotify",
+        "date": 1766662134,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Developer AMA Recap \u2014 What's Next",
+        "date": 1765798134,
+        "feedlabel": "Community Announcements"
+      }
+    ],
+    "peak_ccu": 300595,
+    "youtube_buzz": 0.45,
+    "sparkline": [
+      924.2,
+      580.5,
+      1141.9,
+      250.5,
+      606.8,
+      321.6,
+      843.1,
+      695.5,
+      352.3,
+      126.8,
+      632.1,
+      1136.4,
+      564.4,
+      1091.1,
+      554.0,
+      744.8,
+      801.7,
+      772.0,
+      529.3,
+      676.5,
+      587.9,
+      612.9,
+      650.4,
+      625.8,
+      794.8,
+      422.8,
+      600.0,
+      843.2,
+      1087.9,
+      539.5
+    ],
+    "scores": {
+      "revenue_est": 188962200.0,
+      "revenue_score": 99.0,
+      "ccu_score": 99.8,
+      "discount_score": 50,
+      "traction": 94.4,
+      "wilson": 0.9552,
+      "wilson_score": 74.1,
+      "sentiment_bonus": 10,
+      "quality": 84.1,
+      "velocity": 0.0333,
+      "velocity_score": 70.9,
+      "buzz_score": 45.0,
+      "momentum": 60.5,
+      "news_score": 73.1,
+      "recency_bonus": 5,
+      "team": 78.1,
+      "total": 80.9,
+      "signal": "BUY"
+    }
+  },
+  {
+    "app_id": 2358720,
+    "name": "Black Myth: Wukong",
+    "full_name": "Black Myth: Wukong",
+    "price_usd": 59.99,
+    "discount_percent": 10,
+    "price_formatted": "$53.99",
+    "developers": [
+      "Game Science"
+    ],
+    "publishers": [
+      "Game Science"
+    ],
+    "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg",
+    "release_date": "Aug 20, 2024",
+    "total_positive": 73800,
+    "total_negative": 8200,
+    "total_reviews": 82000,
+    "review_score_desc": "Very Positive",
+    "reviews_14d": 850,
+    "news_count_90d": 8,
+    "newest_news_age_days": 12,
+    "news_items": [
+      {
+        "title": "Black Myth: Wukong \u2014 Winter Sale Discount",
+        "date": 1769513334,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "DLC Teaser: The Journey Continues",
+        "date": 1768390134,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Patch 2.1 \u2014 Ray Tracing Improvements",
+        "date": 1767526134,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "50 Million Players Worldwide!",
+        "date": 1766402934,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Behind the Scenes: Art of Wukong Documentary",
+        "date": 1765366134,
+        "feedlabel": "Community Announcements"
+      },
+      {
+        "title": "Community Challenge Event Begins",
+        "date": 1764329334,
+        "feedlabel": "Community Announcements"
+      }
+    ],
+    "peak_ccu": 25651,
+    "youtube_buzz": 0.83,
+    "sparkline": [
+      397.4,
+      409.7,
+      589.6,
+      449.1,
+      476.3,
+      418.2,
+      391.4,
+      312.9,
+      526.4,
+      547.7,
+      403.6,
+      449.9,
+      190.6,
+      507.4,
+      231.4,
+      372.9,
+      317.5,
+      660.3,
+      379.0,
+      247.8,
+      453.6,
+      398.3,
+      480.9,
+      592.4,
+      859.3,
+      309.6,
+      316.5,
+      706.6,
+      135.3,
+      481.2
+    ],
+    "scores": {
+      "revenue_est": 147575400.0,
+      "revenue_score": 96.3,
+      "ccu_score": 35.2,
+      "discount_score": 51.0,
+      "traction": 67.3,
+      "wilson": 0.8979,
+      "wilson_score": 61.8,
+      "sentiment_bonus": 5,
+      "quality": 66.8,
+      "velocity": 0.0104,
+      "velocity_score": 34.5,
+      "buzz_score": 83.0,
+      "momentum": 53.9,
+      "news_score": 43.8,
+      "recency_bonus": 0,
+      "team": 43.8,
+      "total": 60.3,
+      "signal": "HOLD"
+    }
+  }
+];
+
+function formatNumber(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return n.toString();
+}
+
+function signalColor(signal) {
+  if (signal === 'BUY') return '#00ff41';
+  if (signal === 'HOLD') return '#ffaa00';
+  return '#ff4444';
+}
+
+function formatDate(unix) {
+  const d = new Date(unix * 1000);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function createGameCard(game, index) {
+  const s = game.scores;
+  const sigClass = 'signal-' + s.signal;
+  const pulseClass = s.signal === 'BUY' ? 'pulse-buy' : '';
+  const sigColor = signalColor(s.signal);
+
+  const revPercent = game.total_reviews > 0
+    ? ((game.total_positive / game.total_reviews) * 100).toFixed(1)
+    : '0.0';
+
+  let newsHtml = '';
+  if (game.news_items && game.news_items.length > 0) {
+    newsHtml = game.news_items.map(n =>
+      `<div class="news-item">
+        <span class="muted text-xs">${formatDate(n.date)} &middot; ${n.feedlabel}</span>
+        <p class="text-sm mt-1">${n.title}</p>
+      </div>`
+    ).join('');
+  } else {
+    newsHtml = '<p class="muted text-sm">No recent news</p>';
+  }
+
+  const card = document.createElement('div');
+  card.className = 'card p-6';
+  card.innerHTML = `
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row items-start md:items-center gap-4 mb-6">
+      ${game.header_image ? `<img src="${game.header_image}" class="w-full md:w-64 rounded" alt="${game.full_name || game.name}">` : ''}
+      <div class="flex-1">
+        <h2 class="text-xl font-bold">${game.full_name || game.name}</h2>
+        <p class="muted text-sm">${(game.developers || []).join(', ')} &middot; ${game.release_date || 'TBD'}</p>
+        <p class="muted text-xs mt-1">${(game.publishers || []).join(', ')}</p>
+      </div>
+      <div class="text-right">
+        <div class="text-4xl font-bold ${pulseClass}" style="color: ${sigColor}">
+          <span class="score-glow">${s.total}</span>
+        </div>
+        <div class="mt-2"><span class="signal-badge ${sigClass}">${s.signal}</span></div>
+      </div>
+    </div>
+
+    <!-- Three Column Layout -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <!-- Left: Key Metrics -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-semibold muted uppercase tracking-wider">Key Metrics</h3>
+        <div class="grid grid-cols-2 gap-2 text-sm">
+          <span class="muted">Price:</span><span>${game.price_formatted}${game.discount_percent > 0 ? ' (-' + game.discount_percent + '%)' : ''}</span>
+          <span class="muted">Reviews:</span><span>${formatNumber(game.total_reviews)} (${revPercent}% pos)</span>
+          <span class="muted">Sentiment:</span><span>${game.review_score_desc}</span>
+          <span class="muted">Rev Est:</span><span>${formatNumber(s.revenue_est)}</span>
+          <span class="muted">Peak CCU:</span><span>${formatNumber(game.peak_ccu)} <span class="text-xs muted">[MOCK]</span></span>
+          <span class="muted">14d Reviews:</span><span>${game.reviews_14d}</span>
+          <span class="muted">YT Buzz:</span><span>${(game.youtube_buzz * 100).toFixed(0)}% <span class="text-xs muted">[MOCK]</span></span>
+          <span class="muted">News (90d):</span><span>${game.news_count_90d} items</span>
+        </div>
+      </div>
+
+      <!-- Center: Radar Chart -->
+      <div>
+        <h3 class="text-sm font-semibold muted uppercase tracking-wider mb-2">Score Breakdown</h3>
+        <canvas id="radar-${index}"></canvas>
+      </div>
+
+      <!-- Right: Sparkline -->
+      <div>
+        <h3 class="text-sm font-semibold muted uppercase tracking-wider mb-2">Review Trend (30d) <span class="text-xs">[MOCK]</span></h3>
+        <canvas id="spark-${index}"></canvas>
+      </div>
+    </div>
+
+    <!-- Score Breakdown Table -->
+    <div class="mb-6 overflow-x-auto">
+      <table class="breakdown-table w-full text-sm">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Raw Value</th>
+            <th>Score</th>
+            <th>Weight</th>
+            <th>Weighted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Traction</td>
+            <td>Rev: ${formatNumber(s.revenue_est)} / CCU: ${formatNumber(game.peak_ccu)}</td>
+            <td style="color: ${s.traction >= 50 ? '#00ff41' : '#ff4444'}">${s.traction}</td>
+            <td class="muted">35%</td>
+            <td>${(s.traction * 0.35).toFixed(1)}</td>
+          </tr>
+          <tr>
+            <td>Quality</td>
+            <td>Wilson: ${s.wilson} / ${game.review_score_desc}</td>
+            <td style="color: ${s.quality >= 50 ? '#00ff41' : '#ff4444'}">${s.quality}</td>
+            <td class="muted">25%</td>
+            <td>${(s.quality * 0.25).toFixed(1)}</td>
+          </tr>
+          <tr>
+            <td>Momentum</td>
+            <td>Vel: ${s.velocity} / Buzz: ${s.buzz_score.toFixed(0)}%</td>
+            <td style="color: ${s.momentum >= 50 ? '#00ff41' : '#ff4444'}">${s.momentum}</td>
+            <td class="muted">25%</td>
+            <td>${(s.momentum * 0.25).toFixed(1)}</td>
+          </tr>
+          <tr>
+            <td>Team/Exec</td>
+            <td>News: ${game.news_count_90d} (90d) / Recency: ${s.recency_bonus > 0 ? '+5' : '0'}</td>
+            <td style="color: ${s.team >= 50 ? '#00ff41' : '#ff4444'}">${s.team}</td>
+            <td class="muted">15%</td>
+            <td>${(s.team * 0.15).toFixed(1)}</td>
+          </tr>
+          <tr style="border-top: 2px solid #30363d; font-weight: 700;">
+            <td>TOTAL</td>
+            <td></td>
+            <td style="color: ${sigColor}">${s.total}</td>
+            <td class="muted">100%</td>
+            <td style="color: ${sigColor}">${s.total}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- News Feed -->
+    <div>
+      <h3 class="text-sm font-semibold muted uppercase tracking-wider mb-3">Recent News (90 days)</h3>
+      ${newsHtml}
+    </div>
+  `;
+
+  return card;
+}
+
+function createRadarChart(canvasId, scores) {
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['Traction', 'Quality', 'Momentum', 'Team/Exec'],
+      datasets: [{
+        data: [scores.traction, scores.quality, scores.momentum, scores.team],
+        backgroundColor: 'rgba(0, 255, 65, 0.1)',
+        borderColor: '#00ff41',
+        borderWidth: 2,
+        pointBackgroundColor: '#00ff41',
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          min: 0, max: 100,
+          ticks: { stepSize: 25, color: '#8b949e', font: { size: 10 } },
+          grid: { color: '#30363d' },
+          angleLines: { color: '#30363d' },
+          pointLabels: { color: '#e6edf3', font: { size: 11 } },
+        }
+      }
+    }
+  });
+}
+
+function createSparkline(canvasId, data) {
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const labels = data.map((_, i) => i + 1);
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: 'rgba(0, 255, 65, 0.4)',
+        borderColor: '#00ff41',
+        borderWidth: 1,
+        borderRadius: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { display: false },
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#8b949e', font: { size: 10 } },
+          grid: { color: '#21262d' },
+        }
+      }
+    }
+  });
+}
+
+// --- Render ---
+const container = document.getElementById('game-cards');
+GAME_DATA.forEach((game, i) => {
+  const card = createGameCard(game, i);
+  container.appendChild(card);
+  createRadarChart('radar-' + i, game.scores);
+  createSparkline('spark-' + i, game.sparkline);
+});
+</script>
+</body>
+</html>
