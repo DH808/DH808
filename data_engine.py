@@ -8,6 +8,7 @@ Usage: python data_engine.py
 import json
 import math
 import random
+import sys
 import time
 import datetime
 import urllib.request
@@ -716,23 +717,108 @@ GAME_DATA.forEach((game, i) => {{
 
 
 # ============================================================================
+# DEMO DATA (realistic sample data for offline/testing use)
+# ============================================================================
+
+def get_demo_data():
+    """Return realistic sample data matching approximate real Steam values."""
+    now_ts = int(time.time())
+    day = 86400
+
+    demo_games = [
+        {
+            "app_id": 1903340,
+            "name": "Clair Obscur: Expedition 33",
+            "full_name": "Clair Obscur: Expedition 33",
+            "price_usd": 49.99,
+            "discount_percent": 0,
+            "price_formatted": "$49.99",
+            "developers": ["Sandfall Interactive"],
+            "publishers": ["Kepler Interactive"],
+            "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1903340/header.jpg",
+            "release_date": "Apr 24, 2025",
+            "total_positive": 120500,
+            "total_negative": 5500,
+            "total_reviews": 126000,
+            "review_score_desc": "Overwhelmingly Positive",
+            "reviews_14d": 4200,
+            "news_count_90d": 18,
+            "newest_news_age_days": 3,
+            "news_items": [
+                {"title": "Clair Obscur: Expedition 33 — Patch 1.4.0 Live Now", "date": now_ts - 3 * day, "feedlabel": "Community Announcements"},
+                {"title": "Thank You for 5 Million Players!", "date": now_ts - 8 * day, "feedlabel": "Community Announcements"},
+                {"title": "Expedition 33 Wins Best RPG at The Game Awards", "date": now_ts - 15 * day, "feedlabel": "Community Announcements"},
+                {"title": "Photo Mode Update — Capture Your Journey", "date": now_ts - 22 * day, "feedlabel": "Community Announcements"},
+                {"title": "Patch 1.3.2 — Performance & Bug Fixes", "date": now_ts - 30 * day, "feedlabel": "Community Announcements"},
+                {"title": "New Game+ Mode Now Available", "date": now_ts - 38 * day, "feedlabel": "Community Announcements"},
+                {"title": "Expedition 33 Soundtrack Available on Spotify", "date": now_ts - 45 * day, "feedlabel": "Community Announcements"},
+                {"title": "Developer AMA Recap — What's Next", "date": now_ts - 55 * day, "feedlabel": "Community Announcements"},
+            ],
+        },
+        {
+            "app_id": 2358720,
+            "name": "Black Myth: Wukong",
+            "full_name": "Black Myth: Wukong",
+            "price_usd": 59.99,
+            "discount_percent": 10,
+            "price_formatted": "$53.99",
+            "developers": ["Game Science"],
+            "publishers": ["Game Science"],
+            "header_image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg",
+            "release_date": "Aug 20, 2024",
+            "total_positive": 73800,
+            "total_negative": 8200,
+            "total_reviews": 82000,
+            "review_score_desc": "Very Positive",
+            "reviews_14d": 850,
+            "news_count_90d": 8,
+            "newest_news_age_days": 12,
+            "news_items": [
+                {"title": "Black Myth: Wukong — Winter Sale Discount", "date": now_ts - 12 * day, "feedlabel": "Community Announcements"},
+                {"title": "DLC Teaser: The Journey Continues", "date": now_ts - 25 * day, "feedlabel": "Community Announcements"},
+                {"title": "Patch 2.1 — Ray Tracing Improvements", "date": now_ts - 35 * day, "feedlabel": "Community Announcements"},
+                {"title": "50 Million Players Worldwide!", "date": now_ts - 48 * day, "feedlabel": "Community Announcements"},
+                {"title": "Behind the Scenes: Art of Wukong Documentary", "date": now_ts - 60 * day, "feedlabel": "Community Announcements"},
+                {"title": "Community Challenge Event Begins", "date": now_ts - 72 * day, "feedlabel": "Community Announcements"},
+            ],
+        },
+    ]
+
+    # Add mock data and compute scores
+    for g in demo_games:
+        g["peak_ccu"] = mock_peak_ccu(g["app_id"])
+        g["youtube_buzz"] = mock_youtube_buzz(g["app_id"])
+        g["sparkline"] = mock_sparkline(g["total_reviews"])
+        g["scores"] = compute_scores(g)
+
+    return demo_games
+
+
+# ============================================================================
 # MAIN
 # ============================================================================
 
 def main():
+    demo_mode = "--demo" in sys.argv
+
     print("=" * 60)
     print("  GAME INVESTMENT TRACKER")
+    if demo_mode:
+        print("  *** DEMO MODE — using sample data ***")
     print(f"  {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 60)
 
-    all_data = []
-    for game in GAMES:
-        try:
-            data = fetch_game_data(game)
-            all_data.append(data)
-        except Exception as e:
-            print(f"\nERROR processing {game['name']}: {e}")
-            continue
+    if demo_mode:
+        all_data = get_demo_data()
+    else:
+        all_data = []
+        for game in GAMES:
+            try:
+                data = fetch_game_data(game)
+                all_data.append(data)
+            except Exception as e:
+                print(f"\nERROR processing {game['name']}: {e}")
+                continue
 
     if not all_data:
         print("\nNo data fetched. Exiting.")
