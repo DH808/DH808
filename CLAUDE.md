@@ -5,12 +5,14 @@ This file provides guidance for AI assistants working in this repository.
 ## Repository Overview
 
 - **Repository:** DH808/DH808
-- **Status:** Newly initialized — no application code has been added yet.
+- **Project:** DH Opencraw
+- **Status:** Initial structure created — no application code has been added yet.
 
 ## Project Structure
 
 ```
 DH808/
+├── README.md        # Project overview and getting started guide
 ├── CLAUDE.md        # AI assistant guidance (this file)
 └── .git/            # Git version control
 ```
