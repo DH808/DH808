@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "telegram": {
+      "command": "bun",
+      "args": ["run", "--cwd", "/home/user/DH808/.claude/plugins/telegram@claude-plugins-official", "--shell=bun", "--silent", "start"],
+      "env": {
+        "TELEGRAM_BOT_TOKEN": "8778716781:AAEYAQ8YTt9Dty-ZhNkPU-JY9k5ayJiHcBo",
+        "CLAUDE_PLUGIN_ROOT": "/home/user/DH808/.claude/plugins/telegram@claude-plugins-official"
+      }
+    }
+  }
+}

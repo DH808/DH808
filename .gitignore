@@ -1,0 +1,5 @@
+# Telegram bot token
+.claude/channels/
+# Plugin dependencies
+.claude/plugins/*/node_modules/
+.claude/plugins/*/.npmrc
